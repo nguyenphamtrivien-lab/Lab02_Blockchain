@@ -1,0 +1,15 @@
+{
+  "type": "P2SH_2OF2_MULTISIG",
+  "network": "testnet",
+  "secret1_bytes_hex": "2758c5133d164b9e46438e24fd8d8d77a46d0366020e9b735b0a30f686616184",
+  "secret2_bytes_hex": "476d3d93b525108edecf3ca3c7cff4587e70893b7ee04f8701dca5b50d644f10",
+  "private_key1_wif": "cNuBmxWoCabeDEU7q3DeZRfEUKKjufJXjoCigjvuFMW2eJX1aSjt",
+  "private_key2_wif": "cPyYcVx4UTkzm7TjyFEyHsJHxe8anpp7EanNGpQWkt36Te5vko1M",
+  "public_key1_hex": "0217b033763b327420e3e81b025fb8c0b1a0f3122a3194620abb8b6ae69d2675db",
+  "public_key2_hex": "0311d5ec3757129f8f7dc5903b9834ad311cd717d15958f40c42a8393cc943c818",
+  "redeem_script_hex": "52210217b033763b327420e3e81b025fb8c0b1a0f3122a3194620abb8b6ae69d2675db210311d5ec3757129f8f7dc5903b9834ad311cd717d15958f40c42a8393cc943c81852ae",
+  "redeem_script_asm": "OP_2 <pubKey1> <pubKey2> OP_2 OP_CHECKMULTISIG",
+  "address": "2N9g4mCjkidiJy5fK2tV1rqvG2riCTjZPXP",
+  "script_pubkey_hex": "a914b434b5e355b46e3741959cdb9781582cdc93150787",
+  "script_pubkey_asm": "OP_HASH160 <redeemScriptHash160> OP_EQUAL"
+}
