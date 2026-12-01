@@ -357,7 +357,7 @@ def build_report():
         )
     )
     story.append(team_table)
-    story.append(Paragraph("TP.HCM, 01/12/2026", cover_date))
+    story.append(Paragraph("TP.HCM, 02/12/2026", cover_date))
     story.append(PageBreak())
 
     # =========================================================================
@@ -762,7 +762,7 @@ def build_report():
     story.append(Paragraph("4.2. Hạn chế và giới hạn của Bitcoin Script", h2_style))
     lim_items = [
         "<b>1. Thiếu khả năng kiểm soát đầu ra tiếp theo (Lack of Covenants / Introspection):</b> Các chỉ thị truyền thống của Bitcoin Script chỉ trả lời câu hỏi <i>“Ai có quyền mở khóa UTXO đầu vào này?”</i> chứ không thể kiểm tra cấu trúc hay giới hạn địa chỉ nhận của các UTXO đầu ra mới (trừ khi toàn bộ giao dịch đã được đồng ký trước ngoại tuyến).",
-        "<b>2. Chi phí kích thước giao dịch và rò rỉ quyền riêng tư trong P2SH Multisig:</b> Khi chi tiêu một UTXO P2SH đa chữ ký, toàn bộ nội dung <i>redeemScript</i> (chứa tất cả N khóa công khai và ngưỡng M-of-N) cùng M chữ ký ECDSA phải được công khai nguyên văn trên chuỗi khối. Trong thực nghiệm của nhóm, giao dịch mở khóa 2-of-2 P2SH có kích thước <b>302 bytes</b> (với <i>scriptSig</i> chiếm 217 bytes), lớn hơn <b>59,8%</b> so với giao dịch P2PKH (<b>189 bytes</b>, <i>scriptSig</i> 106 bytes). Điều này vừa làm tăng phí giao dịch, vừa tiết lộ cho bên thứ ba biết địa chỉ đó thuộc mô hình quản trị đồng ký 2-of-2.",
+        "<b>2. Chi phí kích thước giao dịch và rò rỉ quyền riêng tư trong P2SH Multisig:</b> Khi chi tiêu một UTXO P2SH đa chữ ký, toàn bộ nội dung <i>redeemScript</i> (chứa tất cả N khóa công khai và ngưỡng M-of-N) cùng M chữ ký ECDSA phải được công khai nguyên văn trên chuỗi khối. Trong thực nghiệm của nhóm trên Testnet3, giao dịch mở khóa 2-of-2 P2SH có kích thước <b>304 bytes</b> (với <i>scriptSig</i> chiếm 219 bytes), lớn hơn <b>60,8%</b> so với giao dịch P2PKH (<b>189 bytes</b>, <i>scriptSig</i> 106 bytes). Điều này vừa làm tăng phí giao dịch, vừa tiết lộ cho bên thứ ba biết địa chỉ đó thuộc mô hình quản trị đồng ký 2-of-2.",
         "<b>3. Giới hạn kiểu dữ liệu và các chỉ thị bị vô hiệu hóa:</b> Các phép toán số học trên ngăn xếp chỉ hỗ trợ số nguyên có dấu 32-bit (4 byte), trong khi nhiều chỉ thị nối chuỗi hoặc thao tác bit (như <i>OP_CAT, OP_MUL</i>) đã bị Satoshi Nakamoto vô hiệu hóa từ sớm để ngăn chặn lỗ hổng tràn bộ nhớ.",
     ]
     for item in lim_items:
@@ -783,7 +783,7 @@ def build_report():
         [
             Paragraph("Kịch bản mở khóa (scriptSig)", tbl_cell),
             Paragraph("&lt;sig&gt; &lt;pubKey&gt; (~106 bytes)", tbl_cell),
-            Paragraph("OP_0 &lt;sig1&gt; &lt;sig2&gt; &lt;redeemScript&gt; (~217 bytes)", tbl_cell),
+            Paragraph("OP_0 &lt;sig1&gt; &lt;sig2&gt; &lt;redeemScript&gt; (~219 bytes)", tbl_cell),
         ],
         [
             Paragraph("Điểm lỗi đơn (Single Point of Failure)", tbl_cell),
@@ -837,8 +837,10 @@ def build_report():
     story.append(
         Paragraph(
             "Nhóm xây dựng bộ kiểm thử tự động trong <i>Code/tests/test_script_execution.py</i> kết hợp cùng "
-            "kịch bản chạy thực tế qua <i>Code/run_lab02_cli.py</i>. Toàn bộ các thông số mật mã, địa chỉ Testnet "
-            "và giao dịch đã ký của Task 1 và Task 2 đều vượt qua 100% bài kiểm tra của máy ảo <i>VerifyScript</i>:",
+            "kịch bản chạy thực tế qua <i>Code/run_lab02_cli.py</i> và phát tán giao dịch trực tiếp lên mạng "
+            "<b>Bitcoin Testnet3</b> thông qua Mempool.space API. Toàn bộ các thông số mật mã, địa chỉ Testnet3 "
+            "và các giao dịch thật của Task 1 và Task 2 đều vượt qua kiểm chứng <i>VerifyScript</i> và được mạng lưới "
+            "Testnet3 chấp nhận:",
             body_style,
         )
     )
@@ -846,31 +848,35 @@ def build_report():
     exp_rows = [
         [
             Paragraph("<b>Hạng mục / Thông số</b>", tbl_header),
-            Paragraph("<b>Giá trị thực nghiệm thu được từ hệ thống</b>", tbl_header),
+            Paragraph("<b>Giá trị thực nghiệm thu được trên Bitcoin Testnet3</b>", tbl_header),
         ],
         [
-            Paragraph("Task 1 — Địa chỉ P2PKH Testnet", tbl_cell),
-            Paragraph("<b>msVJKDgDhL9HSLtEMjAazt4tW11bk8FbGr</b><br/>PubKey (33B): 02ae47eb8383bd0dc1d770e51e100b5bc1b0a17622d9b6a9cda0cfb48ca65d93ca", tbl_cell),
+            Paragraph("Task 1 — Địa chỉ P2PKH Testnet3", tbl_cell),
+            Paragraph("<b>mvmzuQy5r97xGVL4vXuvroQLpTufPHk9Pk</b><br/>PubKey (33B): 0213285663b3745135e12030cf158471e7865cda40f9d4291b0daeca32392829b4", tbl_cell),
         ],
         [
             Paragraph("Task 1 — Kịch bản khóa (scriptPubKey)", tbl_cell),
-            Paragraph("Hex (25B): 76a914835163b094a8461fd7eee2d3d742e9ddcc419cbc88ac<br/>ASM: OP_DUP OP_HASH160 835163b094a8461fd7eee2d3d742e9ddcc419cbc OP_EQUALVERIFY OP_CHECKSIG", tbl_cell),
+            Paragraph("Hex (25B): 76a914a7624dfb32679d93d96c2cd11c5201ad868e7c4188ac<br/>ASM: OP_DUP OP_HASH160 a7624dfb32679d93d96c2cd11c5201ad868e7c41 OP_EQUALVERIFY OP_CHECKSIG", tbl_cell),
         ],
         [
-            Paragraph("Task 2 — Địa chỉ 2-of-2 P2SH Testnet", tbl_cell),
-            Paragraph("<b>2N9g4mCjkidiJy5fK2tV1rqvG2riCTjZPXP</b><br/>PubKey 1: 0217b033763b327420e3e81b025fb8c0b1a0f3122a3194620abb8b6ae69d2675db<br/>PubKey 2: 0311d5ec3757129f8f7dc5903b9834ad311cd717d15958f40c42a8393cc943c818", tbl_cell),
+            Paragraph("Task 2 — Địa chỉ 2-of-2 P2SH Testnet3", tbl_cell),
+            Paragraph("<b>2N2irSpHNVs6urLqpCsWGCZpWq7CXTFTh2E</b><br/>PubKey 1: 02023f5d97ea4e17fcf5e79d59c08e00141073e45c8486a994b623da39dce44d70<br/>PubKey 2: 025d857b9f52adea04840f9811e859fb0db3b1552a32f81fb5bb340ce16a37762e", tbl_cell),
         ],
         [
             Paragraph("Task 2 — Redeem Script & scriptPubKey", tbl_cell),
-            Paragraph("Redeem Script Hex (71B): 52210217b033...2675db210311d5ec...43c81852ae<br/>P2SH scriptPubKey Hex (23B): a914b434b5e355b46e3741959cdb9781582cdc93150787", tbl_cell),
+            Paragraph("Redeem Script Hex (71B): 522102023f5d...ce44d7021025d857b...37762e52ae<br/>P2SH scriptPubKey Hex (23B): a91467f2cbd1b4d4c35439e269c3f9847cbdb958da7f87", tbl_cell),
         ],
         [
-            Paragraph("Giao dịch chi tiêu Task 1 (P2PKH -> P2SH)", tbl_cell),
-            Paragraph("TXID (mô phỏng cục bộ --dry-run): 9bd6285852074a78635047db432c36fedc6e292a5bfb68ccaf94775bd41055ef<br/>Kích thước: 189 bytes (scriptSig: 106 bytes) | Kiểm chứng VerifyScript: <b>PASSED</b>", tbl_cell),
+            Paragraph("Nạp Faucet (Lock Funds Task 1 — Testnet3)", tbl_cell),
+            Paragraph("TXID: 9eaac99a94f514c45e9a7a2edc554f2bb6a41fc3c422e69792cdffa45709ba3e (vout: 0)<br/>Giá trị: 180.732 satoshis -> mvmzuQy5r97xGVL4vXuvroQLpTufPHk9Pk", tbl_cell),
         ],
         [
-            Paragraph("Giao dịch chi tiêu Task 2 (P2SH 2-of-2 -> P2PKH)", tbl_cell),
-            Paragraph("TXID (mô phỏng cục bộ --dry-run): 33fec94c140bee0293a0a25cee4adf5bed8566d72f06a0d7fac68d8741ded7a1<br/>Kích thước: 302 bytes (scriptSig: 217 bytes) | Kiểm chứng VerifyScript (SCRIPT_VERIFY_P2SH): <b>PASSED</b>", tbl_cell),
+            Paragraph("Giao dịch chi tiêu Task 1 (P2PKH -> P2SH 2-of-2, Testnet3)", tbl_cell),
+            Paragraph("TXID: e5b3a4c185c862800b83be86c3016a3d8e56594db378036aeaf473840a6b4599<br/>Kích thước: 189 bytes (scriptSig: 106 bytes) | Phí: 300 satoshis | Chuyển 180.432 satoshis | VerifyScript & Broadcast Testnet3: <b>PASSED</b><br/>Explorer: https://mempool.space/testnet/tx/e5b3a4c185c862800b83be86c3016a3d8e56594db378036aeaf473840a6b4599", tbl_cell),
+        ],
+        [
+            Paragraph("Giao dịch chi tiêu Task 2 (P2SH 2-of-2 -> P2PKH, Testnet3)", tbl_cell),
+            Paragraph("TXID: 3ff38efb39aa3ef9983069347c369fe0b4f07a0038a3d759f0b52a12582a3f84<br/>Kích thước: 304 bytes (scriptSig: 219 bytes) | Phí: 450 satoshis | Chuyển 179.982 satoshis | VerifyScript (P2SH) & Broadcast Testnet3: <b>PASSED</b><br/>Explorer: https://mempool.space/testnet/tx/3ff38efb39aa3ef9983069347c369fe0b4f07a0038a3d759f0b52a12582a3f84", tbl_cell),
         ],
     ]
     exp_tbl = Table(exp_rows, colWidths=[4.8 * cm, 11.8 * cm], repeatRows=1)
