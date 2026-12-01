@@ -119,7 +119,7 @@ def build_module_architecture_diagram() -> Drawing:
     d.add(Rect(310, 16, 135, 52, rx=4, ry=4, fillColor=colors.HexColor("#F3E8FF"), strokeColor=colors.HexColor("#7C3AED"), strokeWidth=1))
     d.add(String(377, 52, "compat_patch & wallets/", fontName="VN-Times-Bold", fontSize=9.5, textAnchor="middle", fillColor=colors.HexColor("#5B21B6")))
     d.add(String(377, 39, "OpenSSL 3.x + RIPEMD160", fontName="VN-Times", fontSize=8.5, textAnchor="middle"))
-    d.add(String(377, 26, "Lưu trữ JSON & tests/ (5 tests)", fontName="VN-Times", fontSize=8.5, textAnchor="middle"))
+    d.add(String(377, 26, "Lưu trữ JSON & tests/ (7 tests)", fontName="VN-Times", fontSize=8.5, textAnchor="middle"))
 
     # Đường nối
     d.add(Line(117, 148, 117, 134, strokeColor=colors.HexColor("#475569"), strokeWidth=1))
@@ -242,6 +242,7 @@ def build_report():
         textColor=colors.HexColor("#1F4E79"),
         spaceBefore=12,
         spaceAfter=8,
+        keepWithNext=True,
     )
     h2_style = ParagraphStyle(
         "H2_Lab01",
@@ -251,20 +252,21 @@ def build_report():
         textColor=colors.HexColor("#2E75B6"),
         spaceBefore=10,
         spaceAfter=6,
+        keepWithNext=True,
     )
 
     tbl_header = ParagraphStyle(
         "TblHeader",
         fontName="VN-Times-Bold",
-        fontSize=11,
-        leading=14,
+        fontSize=10,
+        leading=13.5,
         alignment=TA_LEFT,
     )
     tbl_cell = ParagraphStyle(
         "TblCell",
         fontName="VN-Times",
-        fontSize=11,
-        leading=14.5,
+        fontSize=10,
+        leading=13.5,
         alignment=TA_LEFT,
     )
     tree_style = ParagraphStyle(
@@ -355,7 +357,7 @@ def build_report():
         )
     )
     story.append(team_table)
-    story.append(Paragraph("TP.HCM, 28/11/2026", cover_date))
+    story.append(Paragraph("TP.HCM, 01/12/2026", cover_date))
     story.append(PageBreak())
 
     # =========================================================================
@@ -394,7 +396,7 @@ def build_report():
         "    │   ├── p2pkh_wallet.json         lưu trữ bền vững khóa & địa chỉ P2PKH\n"
         "    │   └── multisig_wallet.json      lưu trữ 2 khóa, redeemScript & P2SH\n"
         "    └── tests/\n"
-        "        └── test_script_execution.py  (5 test) kiểm thử máy ảo VerifyScript"
+        "        └── test_script_execution.py  (7 test) kiểm thử máy ảo VerifyScript"
     ).replace("\n", "<br/>").replace(" ", "&nbsp;")
 
     tree_box = Table([[Paragraph(tree_lines, tree_style)]], colWidths=[16.6 * cm])
@@ -480,7 +482,7 @@ def build_report():
             ),
         ],
     ]
-    dec_table = Table(decisions_rows, colWidths=[4.2 * cm, 12.4 * cm])
+    dec_table = Table(decisions_rows, colWidths=[4.2 * cm, 12.4 * cm], repeatRows=1)
     dec_table.setStyle(
         TableStyle(
             [
@@ -634,7 +636,7 @@ def build_report():
             Paragraph("Kiểm tra chữ ký &lt;sig&gt; với &lt;pubKey&gt; trên SIGHASH của giao dịch; đẩy True nếu hợp lệ.", tbl_cell),
         ],
     ]
-    p2pkh_tbl = Table(p2pkh_rows, colWidths=[1.5 * cm, 3.6 * cm, 5.6 * cm, 5.9 * cm])
+    p2pkh_tbl = Table(p2pkh_rows, colWidths=[1.3 * cm, 4.1 * cm, 5.4 * cm, 5.8 * cm], repeatRows=1)
     p2pkh_tbl.setStyle(
         TableStyle(
             [
@@ -727,7 +729,7 @@ def build_report():
             Paragraph("Lấy N=2 khóa công khai, lấy M=2 chữ ký, lấy bỏ phần tử dư OP_0; kiểm tra tuần tự sig1 với pub1 và sig2 với pub2.", tbl_cell),
         ],
     ]
-    p2sh_tbl = Table(p2sh_rows, colWidths=[1.8 * cm, 3.3 * cm, 5.6 * cm, 5.9 * cm])
+    p2sh_tbl = Table(p2sh_rows, colWidths=[1.7 * cm, 4.0 * cm, 5.3 * cm, 5.6 * cm], repeatRows=1)
     p2sh_tbl.setStyle(
         TableStyle(
             [
@@ -799,7 +801,7 @@ def build_report():
             Paragraph("(1) Ví bảo mật xác thực 2 nhân tố (2FA Wallet: Điện thoại + Máy chủ đồng ký); (2) Kênh thanh toán Lightning Network (anchor 2-of-2); (3) Quỹ đồng quản trị doanh nghiệp (CEO + CFO).", tbl_cell),
         ],
     ]
-    cmp_tbl = Table(cmp_rows, colWidths=[3.8 * cm, 6.2 * cm, 6.6 * cm])
+    cmp_tbl = Table(cmp_rows, colWidths=[3.8 * cm, 6.2 * cm, 6.6 * cm], repeatRows=1)
     cmp_tbl.setStyle(
         TableStyle(
             [
@@ -864,14 +866,14 @@ def build_report():
         ],
         [
             Paragraph("Giao dịch chi tiêu Task 1 (P2PKH -> P2SH)", tbl_cell),
-            Paragraph("TXID: 9bd6285852074a78635047db432c36fedc6e292a5bfb68ccaf94775bd41055ef<br/>Kích thước: 189 bytes (scriptSig: 106 bytes) | Kết quả VerifyScript: <b>PASSED</b>", tbl_cell),
+            Paragraph("TXID (mô phỏng cục bộ --dry-run): 9bd6285852074a78635047db432c36fedc6e292a5bfb68ccaf94775bd41055ef<br/>Kích thước: 189 bytes (scriptSig: 106 bytes) | Kiểm chứng VerifyScript: <b>PASSED</b>", tbl_cell),
         ],
         [
             Paragraph("Giao dịch chi tiêu Task 2 (P2SH 2-of-2 -> P2PKH)", tbl_cell),
-            Paragraph("TXID: 33fec94c140bee0293a0a25cee4adf5bed8566d72f06a0d7fac68d8741ded7a1<br/>Kích thước: 302 bytes (scriptSig: 217 bytes) | Kết quả VerifyScript (SCRIPT_VERIFY_P2SH): <b>PASSED</b>", tbl_cell),
+            Paragraph("TXID (mô phỏng cục bộ --dry-run): 33fec94c140bee0293a0a25cee4adf5bed8566d72f06a0d7fac68d8741ded7a1<br/>Kích thước: 302 bytes (scriptSig: 217 bytes) | Kiểm chứng VerifyScript (SCRIPT_VERIFY_P2SH): <b>PASSED</b>", tbl_cell),
         ],
     ]
-    exp_tbl = Table(exp_rows, colWidths=[4.8 * cm, 11.8 * cm])
+    exp_tbl = Table(exp_rows, colWidths=[4.8 * cm, 11.8 * cm], repeatRows=1)
     exp_tbl.setStyle(
         TableStyle(
             [
@@ -923,8 +925,20 @@ def build_report():
             Paragraph("OP_CHECKMULTISIG trả về False", tbl_cell),
             Paragraph("<b>OK (VerifyScriptError)</b>", tbl_cell),
         ],
+        [
+            Paragraph("Test 06", tbl_cell),
+            Paragraph("Ký 2-of-2 Multisig với 1 chữ ký đúng và 1 chữ ký sai (intruder).", tbl_cell),
+            Paragraph("Bị từ chối vì thiếu chữ ký thứ hai", tbl_cell),
+            Paragraph("<b>OK (VerifyScriptError)</b>", tbl_cell),
+        ],
+        [
+            Paragraph("Test 07", tbl_cell),
+            Paragraph("Kiểm tra các hàm dựng script tường minh và verify_transaction_script.", tbl_cell),
+            Paragraph("Khớp scriptPubKey, redeemScript và VerifyScript", tbl_cell),
+            Paragraph("<b>OK (PASSED)</b>", tbl_cell),
+        ],
     ]
-    test_tbl = Table(test_rows, colWidths=[1.8 * cm, 7.6 * cm, 3.8 * cm, 3.4 * cm])
+    test_tbl = Table(test_rows, colWidths=[1.6 * cm, 6.2 * cm, 4.2 * cm, 4.6 * cm], repeatRows=1)
     test_tbl.setStyle(
         TableStyle(
             [

@@ -37,9 +37,12 @@ from bitcoin.core.scripteval import (
 )
 from bitcoin.wallet import CBitcoinSecret, P2PKHBitcoinAddress, P2SHBitcoinAddress
 from utils.tx_helpers import (
+    build_2of2_multisig_redeem_script,
+    build_p2pkh_locking_script,
     create_signed_transaction,
     create_txin,
     create_txout,
+    verify_transaction_script,
 )
 
 
@@ -163,6 +166,43 @@ class TestBitcoinScriptsLab02(unittest.TestCase):
                 0,
                 (SCRIPT_VERIFY_P2SH,),
             )
+
+    def test_06_multisig_fails_with_one_valid_and_one_wrong_signature(self):
+        """Task 2 Security Check: 1 valid signature + 1 wrong signature fails 2-of-2 Multisig."""
+        txin = create_txin(self.mock_txid, 1)
+        txout = create_txout(49250, str(self.p2pkh_addr))
+        tx = CMutableTransaction([txin], [txout])
+
+        sighash = SignatureHash(self.redeem_script, tx, 0, SIGHASH_ALL)
+        sig1 = self.priv1.sign(sighash) + bytes([SIGHASH_ALL])
+        bad_sig = self.priv_intruder.sign(sighash) + bytes([SIGHASH_ALL])
+
+        tx.vin[0].scriptSig = CScript([OP_0, sig1, bad_sig, self.redeem_script])
+
+        with self.assertRaises((VerifyScriptError, EvalScriptError)):
+            VerifyScript(
+                tx.vin[0].scriptSig,
+                self.p2sh_addr.to_scriptPubKey(),
+                tx,
+                0,
+                (SCRIPT_VERIFY_P2SH,),
+            )
+
+    def test_07_script_builders_and_verify_helper(self):
+        """Helper Check: Explicit P2PKH & 2-of-2 Multisig builders and verify_transaction_script."""
+        self.assertEqual(
+            build_p2pkh_locking_script(self.priv1.pub),
+            self.p2pkh_addr.to_scriptPubKey(),
+        )
+        self.assertEqual(
+            build_2of2_multisig_redeem_script(self.priv1.pub, self.priv2.pub),
+            self.redeem_script,
+        )
+
+        txin = create_txin(self.mock_txid, 0)
+        txout = create_txout(49700, str(self.p2sh_addr))
+        tx = create_signed_transaction([txin], [txout], [self.priv1], verify_locally=False)
+        verify_transaction_script(tx, self.p2pkh_addr.to_scriptPubKey(), 0)
 
 
 def run_visual_stack_demo():

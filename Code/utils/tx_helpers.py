@@ -16,6 +16,7 @@ from bitcoin.core import (
     CMutableTxOut,
     COutPoint,
     CTransaction,
+    Hash160,
     b2x,
     lx,
 )
@@ -124,13 +125,7 @@ def create_signed_transaction(
             txin.scriptSig = CScript([signature, pub_key])
 
             if verify_locally:
-                VerifyScript(
-                    txin.scriptSig,
-                    prev_script_pubkey,
-                    tx,
-                    idx,
-                    (SCRIPT_VERIFY_P2SH,),
-                )
+                verify_transaction_script(tx, prev_script_pubkey, idx)
     else:
         # ------------------------------------------------------------------
         # Task 2: Pay-to-Script-Hash (P2SH) 2-of-2 Multisignature
@@ -155,20 +150,29 @@ def create_signed_transaction(
             txin.scriptSig = CScript([OP_0, *signatures, redeem_script])
 
             if verify_locally:
-                VerifyScript(
-                    txin.scriptSig,
-                    prev_script_pubkey,
-                    tx,
-                    idx,
-                    (SCRIPT_VERIFY_P2SH,),
-                )
+                verify_transaction_script(tx, prev_script_pubkey, idx)
 
     return tx
 
 
+def verify_transaction_script(
+    tx: CTransaction,
+    prev_script_pub_key: CScript,
+    input_index: int = 0,
+) -> None:
+    """Verify an input's scriptSig against the referenced UTXO scriptPubKey using VerifyScript."""
+    VerifyScript(
+        tx.vin[input_index].scriptSig,
+        prev_script_pub_key,
+        tx,
+        input_index,
+        (SCRIPT_VERIFY_P2SH,),
+    )
+
+
 def build_p2pkh_locking_script(public_key: bytes) -> CScript:
     """Explicitly build a P2PKH locking script (scriptPubKey) using Bitcoin Script opcodes."""
-    pubkey_hash = bitcoin.core.Hash160(public_key)
+    pubkey_hash = Hash160(public_key)
     return CScript([OP_DUP, OP_HASH160, pubkey_hash, OP_EQUALVERIFY, OP_CHECKSIG])
 
 

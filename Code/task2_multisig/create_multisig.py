@@ -31,6 +31,9 @@ def generate_multisig_wallet(
     """
     Generate or load a 2-of-2 P2SH Multisig script and Testnet address.
     """
+    if bool(pubkey1_hex) != bool(pubkey2_hex):
+        raise ValueError("Both --pubkey1 and --pubkey2 must be provided together.")
+
     if (
         os.path.exists(MULTISIG_WALLET_FILE)
         and not force_new

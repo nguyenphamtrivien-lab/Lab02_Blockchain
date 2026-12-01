@@ -13,6 +13,9 @@ env/
 Lab02_23120182_23120107_23120307/
 Lab02_23120182_23120107_23120307.zip
 
+# Wallet private keys (keep local only, never push secrets to public GitHub)
+Code/wallets/*.json
+
 # IDE / Editor settings
 .vscode/
 .idea/

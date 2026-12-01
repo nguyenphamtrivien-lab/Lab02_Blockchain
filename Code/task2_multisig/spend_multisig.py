@@ -101,11 +101,21 @@ def spend_multisig_funds(
         utxo_value = int(chosen["value"])
         print(f"[Found UTXO on {matched_net}] {txid}:{output_index} ({utxo_value} satoshis)")
 
+    # Calculate amount_to_send and validate against fee, dust limit, and UTXO value
     if amount_to_send is None:
         if utxo_value is not None:
-            amount_to_send = max(utxo_value - fee, DUST_THRESHOLD)
+            amount_to_send = utxo_value - fee
         else:
             raise ValueError("Please specify --amount (in satoshis) when spending a manual UTXO.")
+
+    if amount_to_send < DUST_THRESHOLD:
+        raise ValueError(
+            f"amount_to_send ({amount_to_send} sats) is below dust limit ({DUST_THRESHOLD} sats)."
+        )
+    if utxo_value is not None and amount_to_send + fee > utxo_value:
+        raise ValueError(
+            f"Insufficient funds: amount_to_send ({amount_to_send}) + fee ({fee}) exceeds UTXO value ({utxo_value})."
+        )
 
     # =========================================================================
     # Exact Transaction Construction & 2-of-2 Signing flow from Lab 02 Sec 5.3

@@ -31,7 +31,7 @@ python run_lab02_cli.py --action check-balance  # Truy vấn số dư UTXO thự
 1. Tạo (hoặc nạp lại) ví **P2PKH** (Task 1) tại `wallets/p2pkh_wallet.json`.
 2. Tạo (hoặc nạp lại) ví **2-of-2 P2SH Multisig** (Task 2) kèm `redeemScript` tại `wallets/multisig_wallet.json`.
 3. Kiểm tra UTXO thực tế trên mạng Testnet; thực hiện tạo giao dịch, ký số ECDSA (`SIGHASH_ALL`), kiểm chứng thực thi Opcode trên Stack bằng `VerifyScript` cho cả Task 1 (`P2PKH -> P2SH Multisig`) và Task 2 (`P2SH 2-of-2 Multisig -> P2PKH`).
-4. Chạy bộ 5 Unit Tests trong `tests/test_script_execution.py` kiểm chứng cả luồng hợp lệ lẫn các kịch bản lỗi/tấn công.
+4. Chạy bộ 7 Unit Tests trong `tests/test_script_execution.py` kiểm chứng cả luồng hợp lệ lẫn các kịch bản lỗi/tấn công.
 
 ---
 
@@ -75,6 +75,8 @@ python task2_multisig/spend_multisig.py --txid <64_HEX_TXID> --vout 0 --amount 4
 | `test_03` | Khóa và mở khóa 2-of-2 P2SH Multisig hợp lệ (`OP_0 <sig1> <sig2> <redeemScript>`) | `SCRIPT_VERIFY_P2SH`, `OP_2`, `OP_CHECKMULTISIG` | `OK (PASSED)` |
 | `test_04` | Bỏ phần tử giả `OP_0` ở đầu `scriptSig` khi mở khóa 2-of-2 Multisig | Kiểm chứng lỗi off-by-one lịch sử của `OP_CHECKMULTISIG` | `OK (ArgumentsInvalidError: missing dummy value)` |
 | `test_05` | Đảo ngược thứ tự 2 chữ ký `[OP_0, sig2, sig1, redeemScript]` | Kiểm chứng quy tắc đối chiếu tuần tự chữ ký theo thứ tự `pubKey` | `OK (VerifyScriptError)` |
+| `test_06` | Ký 2-of-2 Multisig với 1 chữ ký đúng + 1 chữ ký sai (`[OP_0, sig1, bad_sig, redeemScript]`) | `OP_CHECKMULTISIG` từ chối vì không đủ 2 chữ ký hợp lệ | `OK (VerifyScriptError)` |
+| `test_07` | Kiểm tra hàm dựng script tường minh & hàm `verify_transaction_script` | `build_p2pkh_locking_script`, `build_2of2_multisig_redeem_script`, `VerifyScript` | `OK (PASSED)` |
 
 ---
 
@@ -103,7 +105,7 @@ Lab02_23120182_23120107_23120307/
     │   ├── p2pkh_wallet.json         lưu trữ bền vững khóa và địa chỉ P2PKH Testnet
     │   └── multisig_wallet.json      lưu trữ 2 khóa, redeemScript và địa chỉ P2SH 2-of-2
     └── tests/
-        └── test_script_execution.py  (5 test) kiểm thử máy ảo ngăn xếp Bitcoin Script
+        └── test_script_execution.py  (7 test) kiểm thử máy ảo ngăn xếp Bitcoin Script
 ```
 
 ---
