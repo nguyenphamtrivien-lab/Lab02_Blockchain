@@ -61,7 +61,7 @@ python task2_multisig/spend_multisig.py --txid <64_HEX_TXID> --vout 0 --amount 4
 ```
 
 > **Danh sách Bitcoin Testnet Faucet để nạp coin thử nghiệm:**
-> - **Testnet4 Faucet**: https://mempool.space/testnet4/faucet hoặc https://faucet.testnet4.dev/
+> - **Testnet4 Faucet**: https://mempool.space/testnet4/faucet
 > - **Testnet3 Faucet**: https://coinfaucet.eu/en/btc-testnet/ hoặc https://bitcoinfaucet.uo1.net/
 
 ---
